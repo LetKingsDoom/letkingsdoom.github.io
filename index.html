@@ -1,12 +1,511 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Let Kings Doom</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Let Kings Doom</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif&display=swap">
+<style>
+/* ===== 1. SHELL TOKENS: constant across every release ===== */
+:root{
+  color-scheme:light;
+  --paper:#fbfbfa; --ink:#121212; --mute:#66666a; --line:#d8d8d4;
+  --sans:"Archivo",Helvetica,Arial,sans-serif;
+  --s1:.5rem; --s2:1rem; --s3:1.5rem; --s4:2.5rem; --s5:4rem; --s6:7rem;
+  --gutter:clamp(1rem,4vw,3.5rem);
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--paper:#101010;--ink:#f2f2ef;--mute:#a0a0a4;--line:#303032}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--sans)}
+a{color:inherit;text-underline-offset:.25em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.wrap{padding-inline:var(--gutter)}
+
+/* ===== 2. SHELL LAYOUT ===== */
+.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s2);padding-block:var(--s2);background:var(--paper);border-bottom:1px solid var(--line)}
+.top nav{display:flex;gap:var(--s3)}
+.intro{padding-block:var(--s6) var(--s5)}
+h1{font-size:clamp(3rem,12vw,10rem);line-height:.88;font-weight:800;font-stretch:68%;letter-spacing:-.015em}
+.intro p{max-width:46ch;margin-top:var(--s3);color:var(--mute)}
+
+/* ===== 3. ERA SYSTEM: everything inside [data-era] reads these ===== */
+.tabs{display:flex;overflow-x:auto;border-block:1px solid var(--line)}
+.tab{flex:1 0 12rem;text-align:left;padding:var(--s2) var(--gutter);border-bottom:4px solid transparent}
+.tab[aria-selected="true"]{border-bottom-color:var(--tab)}
+[data-era]{
+  background-color:var(--surface);color:var(--text);
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--s5);
+  padding:var(--s5) var(--gutter);
+  transition:background-color .5s var(--ease),color .5s var(--ease);
+}
+[data-pattern="guilloche"]{background-image:repeating-radial-gradient(circle at 0 0,transparent 0 9px,var(--accent-soft) 9px 10px),repeating-radial-gradient(circle at 100% 100%,transparent 0 13px,var(--accent-soft) 13px 14px)}
+[data-pattern="scanlines"]{background-image:repeating-linear-gradient(0deg,var(--accent-soft) 0 1px,transparent 1px 6px)}
+.cover{position:relative;aspect-ratio:1;background:var(--accent);color:var(--badge-text);border:1px solid var(--border);display:grid;place-items:end start;padding:var(--s3);overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.title{font-family:var(--era-font);font-stretch:var(--era-stretch);font-weight:var(--era-weight);letter-spacing:var(--tracking);text-transform:var(--era-case);font-size:clamp(2.75rem,7vw,6rem);line-height:.92;overflow-wrap:anywhere}
+.cover .title{font-size:clamp(2.5rem,6vw,5rem)}
+.stamp{display:inline-block;background:var(--accent);color:var(--badge-text);padding:.25rem .75rem;margin-bottom:var(--s3);outline:1px solid var(--accent);outline-offset:3px}
+.sheet{background:var(--surface);align-self:start;padding:var(--s3);border:1px solid var(--border)}
+.blurb{max-width:46ch;margin-block:var(--s3)}
+.tracks{list-style:none}
+.tracks li{display:flex;justify-content:space-between;gap:var(--s2);padding-block:var(--s2);border-top:1px solid var(--border)}
+
+/* ===== 4. FOOTER + MOTION ===== */
+footer{display:flex;flex-wrap:wrap;gap:var(--s3);padding-block:var(--s5)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ===== PART 2 · PASTE IMMEDIATELY BEFORE /* ===== PART 3 · motion ===== */
+.cover>*{translate:0 var(--shift,0px)}
+.cover img{scale:1.1}
+</style> ===== */
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{padding-bottom:8rem}
+.block{padding-block:var(--s6) var(--s4);border-top:1px solid var(--line)}
+h2.head{font-size:clamp(2rem,5vw,3.5rem);font-stretch:75%;line-height:1;margin-bottom:var(--s3)}
+.note{color:var(--mute);max-width:60ch;margin-bottom:var(--s3)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--s5);align-items:end;padding-block:var(--s5)}
+.hero h1{font-size:clamp(4rem,11vw,10rem)}
+.hero p{max-width:46ch;margin-block:var(--s3);color:var(--mute)}
+.actions,.filters{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.btn{display:inline-block;padding:.7rem 1.2rem;border:1px solid currentColor;text-decoration:none}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.play{min-width:4.5rem;border:1px solid var(--border);padding:.2rem .75rem}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:var(--s3);margin-top:var(--s4)}
+.shot{text-align:left}
+.shot span:first-child{display:grid;place-items:center;aspect-ratio:4/5;border:1px solid var(--line);position:relative;overflow:hidden;color:var(--mute)}
+.shot img,#lb-img{width:100%;height:100%;object-fit:cover}
+.shot img{position:absolute;inset:0}
+.shot span:last-child{display:block;padding-top:var(--s1)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:var(--s4)}
+.member{border-top:3px solid var(--ink);padding-top:var(--s2)}
+.member h3{font-size:clamp(2.5rem,7vw,5rem);font-stretch:62%;line-height:1}
+.embed{width:100%;height:352px;border:0}
+.slot{display:grid;place-items:center;min-height:352px;border:1px dashed var(--mute);padding:var(--s3);text-align:center}
+.linklist{list-style:none;margin-top:var(--s4)}
+.linklist li{display:flex;justify-content:space-between;padding-block:var(--s2);border-top:1px solid var(--line)}
+.dock{position:fixed;inset:auto 0 0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s3);padding:var(--s2) var(--gutter) calc(var(--s2) + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--text);border-top:4px solid var(--accent)}
+.dock .now{flex:1 1 12rem}
+.dock .seek{flex:2 1 14rem;display:flex;align-items:center;gap:var(--s2)}
+.dock input{flex:1;accent-color:var(--accent)}
+dialog{margin:auto;width:min(92vw,60rem);padding:var(--s2);background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+dialog::backdrop{background:rgba(0,0,0,.88)}
+#lb-img{max-height:70vh;object-fit:contain}
+.lb-bar{display:flex;justify-content:space-between;gap:var(--s2);padding-top:var(--s2)}
+</style>
 </head>
 <body>
-  <h1>Let Kings Doom</h1>
-  <p>MBM711 & JLCD</p>
+
+<!-- PART 2 · REPLACES everything from <header class="top wrap"> through </footer> -->
+<header class="top wrap">
+  <strong>Let Kings Doom</strong>
+  <nav><a href="#releases">Releases</a><a href="#archive">Archive</a><a href="#duo">Duo</a><a href="#hub">Listen</a></nav>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div>
+      <h1>Let Kings Doom</h1>
+      <p id="bio"></p>
+      <div class="actions">
+        <a class="btn solid" href="#releases">Listen here</a>
+        <a class="btn" data-link="spotify" target="_blank" rel="noopener">Open Spotify</a>
+        <a class="btn" data-link="youtube" target="_blank" rel="noopener">Watch on YouTube</a>
+      </div>
+    </div>
+    <div id="hero-plate"></div>
+  </section>
+
+  <section id="releases" class="block" style="padding-bottom:0">
+    <div class="wrap">
+      <h2 class="head">Releases</h2>
+      <p class="note">Pick a release, then press Play on any track. It plays in the bar at the bottom of the screen.</p>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="era" data-era role="tabpanel"></div>
+  </section>
+
+  <section id="archive" class="block wrap">
+    <h2 class="head">Visual archive</h2>
+    <div class="filters" id="filters"></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="duo" class="block wrap">
+    <h2 class="head">Two people, any genre</h2>
+    <div class="split" id="members"></div>
+  </section>
+
+  <section id="hub" class="block wrap">
+    <h2 class="head">Spotify and YouTube</h2>
+    <div class="split"><div id="spotify-slot"></div><div id="video-slot"></div></div>
+    <ul class="linklist" id="links"></ul>
+  </section>
+</main>
+
+<div class="dock" id="dock" role="region" aria-label="Audio player">
+  <div class="now"><strong id="p-title"></strong><div id="p-release"></div></div>
+  <div class="actions">
+    <button class="play" id="p-prev">Prev</button>
+    <button class="play" id="p-play">Play</button>
+    <button class="play" id="p-next">Next</button>
+  </div>
+  <div class="seek"><input id="p-seek" type="range" min="0" max="100" value="0" aria-label="Seek"><span id="p-time">0:00</span></div>
+  <div class="actions"><a data-link="spotify" target="_blank" rel="noopener">Spotify</a><a data-link="youtube" target="_blank" rel="noopener">YouTube</a></div>
+  <audio id="audio" preload="none"></audio>
+</div>
+
+<dialog id="lightbox" aria-label="Image viewer">
+  <img id="lb-img" src="data:," alt="">
+  <p id="lb-caption"></p>
+  <div class="lb-bar"><button class="btn" id="lb-prev">Previous</button><button class="btn" id="lb-close">Close</button><button class="btn" id="lb-next">Next</button></div>
+</dialog>
+
+<script>
+/* =====================================================================
+   SITE_DATA: the only block you edit to update the site.
+   Images go in img/   Audio goes in audio/
+   url: null = not set yet (the link stays hidden)
+   ===================================================================== */
+const SITE_DATA = {
+  artist: {
+    name: "Let Kings Doom",
+    bio: "A duo from Spain. MBM711 and JLCD make whatever comes out of their imagination, with no single genre to answer to.",
+    members: [
+      { name: "MBM711", role: "", bio: "", photo: "img/members/mbm711.jpg" },
+      { name: "JLCD",   role: "", bio: "", photo: "img/members/jlcd.jpg" }
+    ]
+  },
+
+  links: {
+    spotify:    { label: "Spotify",    url: "https://open.spotify.com/intl-es/artist/7admxIAKyGNaMSeV3hzznd?si=4RAHxwvsT66WnWysFz0KfQ" },
+    youtube:    { label: "YouTube",    url: "https://youtube.com/channel/UCDAtP3ATA4ZM746nOUn4fwA?si=or5HORcnBdXY79Fo" },
+    appleMusic: { label: "Apple Music", url: null },
+    soundcloud: { label: "SoundCloud", url: null },
+    bandcamp:   { label: "Bandcamp",   url: null },
+    instagram:  { label: "Instagram",  url: null },
+    tiktok:     { label: "TikTok",     url: null },
+    contact:    { label: "Contact and press", url: null } // e.g. "mailto:you@domain.com"
+  },
+
+  // Newest first. Titles, years and tracks below are PLACEHOLDERS.
+  // demo = synth settings used (from Part 3) when the audio file is missing.
+  releases: [
+    {
+      id: "rager-mob",
+      title: "RAGER MOB",
+      year: null,
+      cover: "img/rager-mob/cover.jpg",
+      description: "Placeholder text: loud, red and white, printed like a banknote.",
+      spotify: null, youtube: null,
+      theme: {
+        accent: "#c4001d", accentSoft: "rgba(196,0,29,.13)",
+        surface: "#ffffff", text: "#2a0006", border: "#c4001d",
+        badgeText: "#ffffff", vibeTag: "Aggressive",
+        fontStyle: { family: '"Archivo",sans-serif', stretch: "62%", weight: 900, case: "uppercase" },
+        tracking: "-0.01em", pattern: "guilloche"
+      },
+      tracks: [
+        { title: "Rager Mob, track 1", src: "audio/rager-mob/01.mp3", demo: { bpm: 150, root: 55 } },
+        { title: "Rager Mob, track 2", src: "audio/rager-mob/02.mp3", demo: { bpm: 140, root: 49 } }
+      ]
+    },
+    {
+      id: "era-silver",
+      title: "Silver era",
+      year: null,
+      cover: "img/era-silver/cover.jpg",
+      description: "Placeholder release: monochrome, cold, wide open.",
+      spotify: null, youtube: null,
+      theme: {
+        accent: "#111214", accentSoft: "rgba(17,18,20,.07)",
+        surface: "#d5d7da", text: "#111214", border: "#77797e",
+        badgeText: "#eef0f2", vibeTag: "Monochrome",
+        fontStyle: { family: '"Archivo",sans-serif', stretch: "125%", weight: 250, case: "uppercase" },
+        tracking: "0.08em", pattern: "scanlines"
+      },
+      tracks: [ { title: "Silver, track 1", src: "audio/era-silver/01.mp3", demo: { bpm: 96, root: 65 } } ]
+    },
+    {
+      id: "era-night",
+      title: "Night era",
+      year: null,
+      cover: "img/era-night/cover.jpg",
+      description: "Placeholder release: slow, deep blue, warm light.",
+      spotify: null, youtube: null,
+      theme: {
+        accent: "#ffb020", accentSoft: "rgba(255,176,32,.12)",
+        surface: "#101a3d", text: "#f1f2f8", border: "#47538a",
+        badgeText: "#101a3d", vibeTag: "Nocturnal",
+        fontStyle: { family: '"Instrument Serif",serif', stretch: "100%", weight: 400, case: "none" },
+        tracking: "0em", pattern: "none"
+      },
+      tracks: [ { title: "Night, track 1", src: "audio/era-night/01.mp3", demo: { bpm: 78, root: 58 } } ]
+    }
+  ],
+
+  // category: "artwork" | "studio" | "live"
+  gallery: [
+    { src: "img/rager-mob/cover.jpg", category: "artwork", caption: "RAGER MOB cover", release: "rager-mob" },
+    { src: "img/gallery/studio-01.jpg", category: "studio", caption: "Studio session", release: null },
+    { src: "img/gallery/live-01.jpg", category: "live", caption: "Live", release: null }
+  ],
+
+  videos: [] // { title: "", youtubeId: "" }
+};
+
+/* ===== THEME ENGINE: works on any element (stage, player dock, lightbox) ===== */
+function applyTheme(el, t) {
+  const f = t.fontStyle;
+  const vars = {
+    "--accent": t.accent, "--accent-soft": t.accentSoft, "--surface": t.surface,
+    "--text": t.text, "--border": t.border, "--badge-text": t.badgeText,
+    "--tracking": t.tracking, "--era-font": f.family, "--era-stretch": f.stretch,
+    "--era-weight": f.weight, "--era-case": f.case
+  };
+  for (const [key, value] of Object.entries(vars)) el.style.setProperty(key, value);
+  el.dataset.pattern = t.pattern || "none";
+}
+
+/* ===== PART 2 · REPLACES the "PREVIEW RENDERER" section, up to </script> ===== */
+const $ = id => document.getElementById(id);
+const { artist, links, releases, gallery, videos } = SITE_DATA;
+const coverHTML = r => `<div class="cover"><span class="title">${r.title}</span>
+  <img src="${r.cover}" alt="${r.title} cover" onerror="this.remove()"></div>`;
+
+function renderHero() {
+  $("bio").textContent = artist.bio;
+  applyTheme($("hero-plate"), releases[0].theme);
+  $("hero-plate").innerHTML = coverHTML(releases[0]);
+  document.querySelectorAll("[data-link]").forEach(a => a.href = links[a.dataset.link].url);
+}
+
+function showRelease(r) {
+  applyTheme($("era"), r.theme);
+  const external = ["spotify", "youtube"].map(k =>
+    `<a class="btn" href="${r[k] || links[k].url}" target="_blank" rel="noopener">${links[k].label}</a>`).join("");
+  $("era").innerHTML = `${coverHTML(r)}
+    <div class="sheet">
+      <span class="stamp">${r.theme.vibeTag}</span>
+      <h3 class="title">${r.title}</h3>
+      <p class="blurb">${r.description}</p>
+      <ol class="tracks">${r.tracks.map((t, i) => `<li><span>${t.title}</span>
+        <button class="play" data-release="${r.id}" data-track="${i}" aria-label="Play ${t.title}">Play</button></li>`).join("")}</ol>
+      <div class="actions" style="margin-top:var(--s3)">${external}</div>
+    </div>`;
+  [...$("tabs").children].forEach(b => b.setAttribute("aria-selected", b.dataset.id === r.id));
+}
+
+/* Part 3 calls this whenever the playing track changes */
+function showInDock(r, i) {
+  applyTheme($("dock"), { ...r.theme, pattern: "none" });
+  $("p-title").textContent = r.tracks[i].title;
+  $("p-release").textContent = r.title;
+}
+
+function renderTabs() {
+  releases.forEach(r => {
+    const b = document.createElement("button");
+    b.className = "tab"; b.role = "tab"; b.dataset.id = r.id; b.textContent = r.title;
+    b.style.setProperty("--tab", r.theme.accent);
+    b.onclick = () => showRelease(r);
+    $("tabs").append(b);
+  });
+}
+
+function renderGallery() {
+  const filters = { all: "All", artwork: "Covers and artwork", studio: "Studio and sessions", live: "Live and aesthetics" };
+  $("filters").innerHTML = Object.entries(filters).map(([key, label]) =>
+    `<button class="btn" data-filter="${key}" aria-pressed="${key === "all"}">${label}</button>`).join("");
+  $("gallery").innerHTML = gallery.map((g, i) => `
+    <button class="shot" data-index="${i}" data-category="${g.category}">
+      <span>Image coming soon<img src="${g.src}" alt="" loading="lazy" onerror="this.remove()"></span>
+      <span>${g.caption}</span></button>`).join("");
+}
+
+function renderDuo() {
+  $("members").innerHTML = artist.members.map(m => `
+    <article class="member"><h3>${m.name}</h3>
+      <p>${m.role || "One half of Let Kings Doom"}</p><p>${m.bio}</p></article>`).join("");
+}
+
+function renderHub() {
+  const id = links.spotify.url.match(/artist\/([A-Za-z0-9]+)/)?.[1];
+  $("spotify-slot").innerHTML = `<iframe class="embed" title="Let Kings Doom on Spotify" loading="lazy"
+    src="https://open.spotify.com/embed/artist/${id}" allow="encrypted-media"></iframe>`;
+  $("video-slot").innerHTML = videos.length
+    ? videos.map(v => `<iframe class="embed" title="${v.title}" loading="lazy" allowfullscreen
+        src="https://www.youtube-nocookie.com/embed/${v.youtubeId}"></iframe>`).join("")
+    : `<div class="slot"><p>Videos will appear here.<br><a href="${links.youtube.url}" target="_blank" rel="noopener">Visit the YouTube channel</a></p></div>`;
+  $("links").innerHTML = Object.values(links).map(l => `<li><span>${l.label}</span>
+    ${l.url ? `<a href="${l.url}" target="_blank" rel="noopener">Open</a>` : `<span>Coming soon</span>`}</li>`).join("");
+}
+
+renderHero(); renderTabs(); renderGallery(); renderDuo(); renderHub();
+showRelease(releases[0]);
+showInDock(releases[0], 0);
+
+/* ===== PART 3 · ENGINE: audio, gallery, lightbox, motion ===== */
+const audio = $("audio"), lb = $("lightbox"), DEMO_LENGTH = 24;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let cur = { r: releases[0], i: 0 }, started = false, playing = false, mode = "file";
+let ctx, timer, pos = 0, step = 0, request = 0;
+
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function progress(t, d) {
+  $("p-seek").value = d ? t / d * 100 : 0;
+  $("p-time").textContent = clock(t);
+}
+function sync() {
+  $("p-play").textContent = playing ? "Pause" : "Play";
+  document.querySelectorAll("[data-track]").forEach(b => {
+    const on = playing && b.dataset.release === cur.r.id && +b.dataset.track === cur.i;
+    b.textContent = on ? "Pause" : "Play";
+    b.setAttribute("aria-label", `${b.textContent} ${releases.find(r => r.id === b.dataset.release).tracks[b.dataset.track].title}`);
+  });
+}
+
+/* Synth demo: used only when a track's audio file cannot be played */
+function tone(freq, endFreq, length, type, volume) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime;
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  o.frequency.exponentialRampToValueAtTime(endFreq, now + length);
+  g.gain.setValueAtTime(volume, now);
+  g.gain.exponentialRampToValueAtTime(.001, now + length);
+  o.connect(g).connect(ctx.destination);
+  o.start(now); o.stop(now + length);
+}
+function startSynth() {
+  const { bpm, root } = cur.r.tracks[cur.i].demo || { bpm: 100, root: 55 };
+  const len = 30 / bpm, notes = [0, 0, 12, 0, 7, 0, 10, 3];
+  mode = "synth"; playing = true;
+  $("p-release").textContent = `${cur.r.title} (synth demo, audio file not found)`;
+  ctx.resume(); clearInterval(timer);
+  timer = setInterval(() => {
+    const f = root * 2 * 2 ** (notes[step % 8] / 12);
+    tone(f, f, len * .9, "triangle", .12);
+    if (step % 2 === 0) tone(140, 40, .18, "sine", .35);
+    step++; pos += len; progress(pos, DEMO_LENGTH);
+    if (pos >= DEMO_LENGTH) next();
+  }, len * 1000);
+  sync();
+}
+
+async function start() {
+  if (mode === "synth") return startSynth();
+  const mine = request;
+  playing = true; sync();
+  try { await audio.play(); }
+  catch (e) {
+    if (mine !== request || e.name === "AbortError") return;
+    if (e.name === "NotAllowedError") { playing = false; sync(); }
+    else if (playing) startSynth();
+  }
+}
+function pause() { playing = false; clearInterval(timer); audio.pause(); sync(); }
+function load(r, i) {
+  pause(); request++;
+  cur = { r, i }; started = true; mode = "file"; pos = step = 0;
+  audio.src = r.tracks[i].src;
+  showInDock(r, i); progress(0, 0); start();
+}
+function toggle() {
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)(); // needs a user gesture
+  if (!started) load(cur.r, cur.i); else playing ? pause() : start();
+}
+function next() {
+  if (cur.i + 1 < cur.r.tracks.length) load(cur.r, cur.i + 1);
+  else { pause(); pos = step = 0; if (mode === "file") audio.currentTime = 0; progress(0, 0); }
+}
+
+$("p-play").onclick = toggle;
+$("p-next").onclick = () => { ctx ||= new AudioContext(); load(cur.r, (cur.i + 1) % cur.r.tracks.length); };
+$("p-prev").onclick = () => { ctx ||= new AudioContext(); load(cur.r, (cur.i - 1 + cur.r.tracks.length) % cur.r.tracks.length); };
+$("p-seek").oninput = e => {
+  const x = e.target.value / 100;
+  if (mode === "synth") { pos = x * DEMO_LENGTH; step = 0; progress(pos, DEMO_LENGTH); }
+  else if (audio.duration) audio.currentTime = x * audio.duration;
+};
+audio.ontimeupdate = () => { if (mode === "file") progress(audio.currentTime, audio.duration); };
+audio.onended = next;
+audio.onpause = () => { if (mode === "file" && !audio.ended && audio.paused) { playing = false; sync(); } };
+audio.onplay = () => { playing = true; sync(); };
+
+/* Motion */
+function enter(el, delay = 0) {
+  if (!calm.matches) el.animate([{ opacity: 0, translate: "0 24px" }, { opacity: 1, translate: "0 0" }],
+    { duration: 600, delay, easing: "cubic-bezier(.2,.7,.1,1)", fill: "backwards" });
+}
+const seen = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach((e, n) => {
+  enter(e.target, n * 80); seen.unobserve(e.target);
+}));
+document.querySelectorAll(".head,.member,.shot,.linklist li").forEach(el => seen.observe(el));
+addEventListener("scroll", () => requestAnimationFrame(() => {
+  if (calm.matches) return;
+  document.querySelectorAll(".cover").forEach(c => {
+    const b = c.getBoundingClientRect();
+    const off = (b.top + b.height / 2 - innerHeight / 2) / innerHeight;
+    c.style.setProperty("--shift", `${Math.max(-1, Math.min(1, off)) * -14}px`);
+  });
+}), { passive: true });
+
+/* Track buttons and release tabs */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-track]"), tab = e.target.closest(".tab");
+  if (b) {
+    const r = releases.find(x => x.id === b.dataset.release), i = +b.dataset.track;
+    ctx ||= new AudioContext();
+    if (started && r === cur.r && i === cur.i) toggle(); else load(r, i);
+  }
+  if (tab) {
+    if (!started) { cur = { r: releases.find(x => x.id === tab.dataset.id), i: 0 }; showInDock(cur.r, 0); }
+    [...$("era").children].forEach((el, n) => enter(el, n * 100));
+    sync();
+  }
+});
+$("tabs").addEventListener("keydown", e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!d) return;
+  const tabs = [...$("tabs").children];
+  const t = tabs[(tabs.indexOf(e.target) + d + tabs.length) % tabs.length];
+  t.focus(); t.click();
+});
+
+/* Gallery filters and lightbox */
+let list = [], at = 0;
+$("filters").onclick = e => {
+  const f = e.target.dataset.filter;
+  if (!f) return;
+  [...$("filters").children].forEach(b => b.setAttribute("aria-pressed", b === e.target));
+  [...$("gallery").children].forEach(s => {
+    s.hidden = f !== "all" && s.dataset.category !== f;
+    if (!s.hidden) enter(s);
+  });
+};
+function view(n) {
+  at = (n + list.length) % list.length;
+  const g = gallery[list[at].dataset.index], img = $("lb-img");
+  img.hidden = false; img.alt = g.caption;
+  $("lb-caption").textContent = g.caption;
+  img.onerror = () => { img.hidden = true; $("lb-caption").textContent = `${g.caption} (image coming soon)`; };
+  img.src = g.src;
+}
+$("gallery").onclick = e => {
+  const shot = e.target.closest(".shot");
+  if (!shot) return;
+  list = [...$("gallery").children].filter(s => !s.hidden);
+  view(list.indexOf(shot)); lb.showModal();
+};
+$("lb-prev").onclick = () => view(at - 1);
+$("lb-next").onclick = () => view(at + 1);
+$("lb-close").onclick = () => lb.close();
+lb.onclick = e => { if (e.target === lb) lb.close(); };
+lb.onkeydown = e => { if (e.key === "ArrowLeft") view(at - 1); if (e.key === "ArrowRight") view(at + 1); };
+sync();
+</script>
 </body>
 </html>
