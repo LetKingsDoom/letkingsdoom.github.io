@@ -1,46 +1,61 @@
-// Builds enough marquee rows and repeats to cover any screen with no gaps.
+// Builds just enough marquee rows to cover the viewport. Motion is pure CSS (transform on the
+// compositor): no requestAnimationFrame, no scroll/resize-driven animation.
 (() => {
+  const root = document.documentElement;
   const marquee = document.querySelector('.marquee');
-  const PHRASE = '<span>Let Kings Doom</span><span>LKD</span>';
-  const SPEED = 32; // pixels per second
+  const UNIT = 'Let Kings Doom\u2002LKD\u2002';
+  const SPEED = 32; // px per second
+  let built = { width: 0, rows: 0 };
 
   function build() {
-    marquee.innerHTML = '<div class="row"><div class="track"><div class="group"></div></div></div>';
-    const row = marquee.firstElementChild;
-    const group = row.querySelector('.group');
-    group.innerHTML = PHRASE;
+    const width = window.innerWidth;
+    marquee.textContent = '';
 
-    const unit = group.getBoundingClientRect().width || 400;
-    // Each half of the track must be wider than the screen for a seamless loop.
-    const repeats = Math.ceil(window.innerWidth / unit) + 1;
-    group.innerHTML = PHRASE.repeat(repeats);
-    const width = group.getBoundingClientRect().width;
+    // Measure once: one row, one unit of text.
+    const first = document.createElement('div');
+    first.className = 'row';
+    const probe = document.createElement('div');
+    probe.className = 'track';
+    probe.textContent = UNIT;
+    first.appendChild(probe);
+    marquee.appendChild(first);
+    const unitW = probe.getBoundingClientRect().width || 400;
+    const rowH = first.offsetHeight || 80;
 
-    const track = row.firstElementChild;
-    track.appendChild(group.cloneNode(true));
+    // Half of a track is at least one viewport wide; -50% then loops with no gap.
+    const repeats = Math.ceil(width / unitW) + 1;
+    const half = repeats * unitW;
+    const text = UNIT.repeat(repeats * 2);
+    const rows = Math.ceil(window.innerHeight / rowH) + 1;
 
-    const height = Math.max(window.innerHeight, window.screen.height);
-    const count = Math.ceil(height / row.offsetHeight) + 1;
-
-    for (let i = 0; i < count; i++) {
-      const copy = i ? marquee.appendChild(row.cloneNode(true)) : row;
-      const duration = width / (SPEED * (1 + (i % 3) * 0.15));
-      const t = copy.firstElementChild;
-      t.style.setProperty('--duration', `${duration}s`);
-      t.style.animationDelay = `${-((i * 7.3) % duration)}s`; // stagger the rows
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < rows; i++) {
+      const row = i ? first.cloneNode(true) : first;
+      const track = row.firstChild;
+      const d = half / (SPEED * (1 + (i % 3) * 0.15));
+      track.textContent = text;
+      track.style.setProperty('--d', d.toFixed(2) + 's');
+      track.style.setProperty('--o', '-' + ((i * 7.3) % d).toFixed(2) + 's'); // stagger rows
+      if (i) frag.appendChild(row);
     }
+    marquee.appendChild(frag);
+    built = { width, rows };
   }
 
-  // Rebuild only on width changes, so mobile toolbars don't restart the motion.
-  let lastWidth = window.innerWidth;
+  // Rebuild only when the screen grew past what is built; shrinking or mobile toolbar changes do nothing.
   let timer;
   window.addEventListener('resize', () => {
-    if (window.innerWidth === lastWidth) return;
-    lastWidth = window.innerWidth;
     clearTimeout(timer);
-    timer = setTimeout(build, 200);
+    timer = setTimeout(() => {
+      const rowH = marquee.firstChild.offsetHeight || 80;
+      if (window.innerWidth > built.width || Math.ceil(window.innerHeight / rowH) + 1 > built.rows) build();
+    }, 250);
+  }, { passive: true });
+
+  // Stop animating while the tab is hidden.
+  document.addEventListener('visibilitychange', () => {
+    root.classList.toggle('is-hidden', document.hidden);
   });
 
   build();
-  document.fonts?.ready.then(build);
 })();
